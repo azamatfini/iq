@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>IQ Тест (25 вопросов)</title>
+
+<style>
+body {
+    font-family: "Segoe UI", sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    margin: 0;
+    display: flex;
+    justify-content: center;
+}
+
+.container {
+    background: white;
+    margin: 30px;
+    padding: 25px;
+    border-radius: 20px;
+    width: 700px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+}
+
+h1 {
+    text-align: center;
+}
+
+.question {
+    margin-bottom: 15px;
+    padding: 12px;
+    background: #f4f6ff;
+    border-radius: 10px;
+}
+
+label {
+    display: block;
+    margin: 4px 0;
+    cursor: pointer;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: #667eea;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #5a67d8;
+}
+
+.progress {
+    height: 10px;
+    background: #eee;
+    border-radius: 5px;
+    margin-bottom: 15px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: #667eea;
+}
+
+#result {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: bold;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+<h1>IQ тест (25 вопросов)</h1>
+
+<div class="progress">
+<div class="progress-bar" id="progressBar"></div>
+</div>
+
+<form id="quizForm">
+
+<!-- Вопросы -->
+
+<script>
+const questions = [
+["2,4,8,16, ?", ["18","32","24"], 1],
+["5,10,20,40, ?", ["60","80","100"], 1],
+["Найдите лишнее", ["Кошка","Собака","Стол"], 2],
+["Аналогия: Ночь : Темнота = День : ?", ["Свет","Солнце","Утро"], 0],
+["3,6,9,12, ?", ["14","15","18"], 1],
+["Какое число лишнее: 2,3,5,7,9", ["9","7","5"], 0],
+["Слово: ЛЕС -> СЕЛ. КОД -> ?", ["ДОК","ОДК","КОД"], 0],
+["10,9,8,7, ?", ["6","5","4"], 0],
+["Аналогия: Рыба : Вода = Птица : ?", ["Воздух","Гнездо","Крыло"], 0],
+["4,9,16,25, ?", ["30","36","49"], 1],
+["Если 2=6, 3=12, 4=?", ["16","20","18"], 1],
+["Лишнее: Яблоко, Банан, Морковь", ["Морковь","Банан","Яблоко"], 0],
+["1,1,2,3,5, ?", ["6","8","7"], 1],
+["Аналогия: Рука : Перчатка = Нога : ?", ["Обувь","Носок","Штаны"], 0],
+["6,12,24, ?", ["36","48","30"], 1],
+["Слово: ДОМ -> МОД. СОН -> ?", ["НОС","СНО","ОНС"], 0],
+["7,14,21, ?", ["28","24","30"], 0],
+["Аналогия: Учитель : Ученик = Врач : ?", ["Пациент","Больница","Лекарство"], 0],
+["3,9,27, ?", ["54","81","72"], 1],
+["Лишнее: Круг, Квадрат, Лошадь", ["Лошадь","Круг","Квадрат"], 0],
+["8,16,32, ?", ["48","64","96"], 1],
+["Аналогия: Писать : Ручка = Резать : ?", ["Нож","Бумага","Лезвие"], 0],
+["5,4,3,2, ?", ["1","0","-1"], 0],
+["Слово: ТОРТ -> ТРОТ. КОТ -> ?", ["ТКО","ОТК","КТО"], 2],
+["2,3,5,8,13, ?", ["18","21","20"], 1]
+];
+
+const form = document.getElementById("quizForm");
+
+questions.forEach((q, index) => {
+    let html = `<div class="question"><p>${index+1}. ${q[0]}</p>`;
+    q[1].forEach((opt, i) => {
+        html += `<label><input type="radio" name="q${index}" value="${i}"> ${opt}</label>`;
+    });
+    html += `</div>`;
+    form.innerHTML += html;
+});
+
+</script>
+
+<button type="button" onclick="calculateScore()">Завершить тест</button>
+
+</form>
+
+<div id="result"></div>
+</div>
+
+<script>
+const totalQuestions = 25;
+
+document.addEventListener("change", () => {
+    let answered = 0;
+
+    for (let i = 0; i < totalQuestions; i++) {
+        let q = document.getElementsByName("q"+i);
+        if ([...q].some(a => a.checked)) answered++;
+    }
+
+    document.getElementById("progressBar").style.width =
+        (answered / totalQuestions * 100) + "%";
+});
+
+function calculateScore() {
+    let score = 0;
+
+    questions.forEach((q, i) => {
+        let answers = document.getElementsByName("q"+i);
+        answers.forEach(a => {
+            if (a.checked && parseInt(a.value) === q[2]) {
+                score++;
+            }
+        });
+    });
+
+    let iq = 80 + (score / totalQuestions) * 50;
+    iq = Math.round(iq);
+
+    let level = "";
+    if (iq >= 130) level = "Гениальный 🧠";
+    else if (iq >= 115) level = "Высокий";
+    else if (iq >= 95) level = "Средний";
+    else level = "Ниже среднего";
+
+    document.getElementById("result").innerHTML =
+        `Результат: ${score}/25<br>IQ: ${iq}<br>${level}`;
+}
+</script>
+
+</body>
+</html>
